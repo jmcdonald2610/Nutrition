@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badminton Camp Nutrition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f4f8;
+            color: #333;
+        }
+        .slide-container {
+            width: 95%;
+            max-width: 1000px;
+            min-height: 90vh;
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9fb 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease-in-out;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        .slide {
+            flex-grow: 1;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            box-sizing: border-box;
+            overflow-y: auto;
+            padding-bottom: 8rem; /* Space for buttons */
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+        h1, h2, h3 {
+            color: #1a202c;
+            font-weight: 700;
+        }
+        h1 { font-size: 2.8rem; margin-bottom: 1.5rem; }
+        h2 { font-size: 2.2rem; margin-bottom: 1.2rem; }
+        h3 { font-size: 1.8rem; margin-bottom: 1rem; }
+        p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            color: #4a5568;
+        }
+        ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 1rem;
+        }
+        ul li {
+            position: relative;
+            padding-left: 1.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            color: #4a5568;
+        }
+        ul li::before {
+            content: '🏸';
+            position: absolute;
+            left: 0;
+            color: #4299e1;
+        }
+        .button-nav {
+            background-color: #4299e1;
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(66, 153, 225, 0.3);
+            text-align: center;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .button-nav:hover {
+            background-color: #3182ce;
+            transform: translateY(-2px);
+        }
+        .button-nav:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .slide-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            background: linear-gradient(to top, #ffffff 50%, rgba(255,255,255,0) 100%);
+            z-index: 10;
+        }
+        .slide-footer.hidden {
+            display: none;
+        }
+        .quiz-buttons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .quiz-buttons .continue-button {
+            margin-left: auto;
+        }
+
+        /* Interactive Section Styling */
+        .quiz-question {
+            background-color: #e2f0fb;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            width: 100%;
+        }
+        .quiz-options { /* Used for general question styles */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 1rem;
+            gap: 1rem;
+        }
+        .quiz-options p { /* Style for question text within quiz box */
+            margin-bottom: 0.5rem;
+        }
+        .quiz-options select { /* Style for actual dropdowns */
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 2px solid #a0aec0;
+            background-color: #edf2f7;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            appearance: none; /* Remove default arrow */
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%234299E1%22%20d%3D%22M287%2C197.3L159.2%2C69.5c-4.7-4.7-12.3-4.7-17%2C0L5.4%2C197.3c-4.7%2C4.7-4.7%2C12.3%2C0%2C17l8.5%2C8.5c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l110.1-110.1c4.7-4.7%2C12.3-4.7%2C17%2C0l110.1%2C110.1c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l8.5-8.5C291.7%2C209.6%2C291.7%2C202%2C287%2C197.3z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 0.8em top 50%;
+            background-size: 0.65em auto;
+        }
+        .quiz-options select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+        .quiz-options select.correct-selection {
+            border-color: #38a169;
+            background-color: #c6f6d5;
+        }
+        .quiz-options select.incorrect-selection {
+            border-color: #e53e3e;
+            background-color: #fed7d7;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .feedback.correct {
+            color: #38a169;
+            background-color: #e6fffa;
+        }
+        .feedback.incorrect {
+            color: #e53e3e;
+            background-color: #fff5f5;
+        }
+        .continue-button {
+            background-color: #48bb78;
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(72, 187, 120, 0.3);
+            cursor: pointer;
+        }
+        .continue-button:hover {
+            background-color: #38a169;
+            transform: translateY(-2px);
+        }
+
+        /* Dropdown Matching Styling (for Daily Essentials) */
+        .dropdown-match-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            width: 100%;
+            max-width: 800px;
+        }
+        .dropdown-match-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background-color: #e6fffa;
+            border: 2px solid #81e6d9;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        .dropdown-match-item .label-description {
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+        .dropdown-match-item .description {
+            font-size: 0.95rem;
+            color: #4a5568;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+        }
+        .dropdown-match-item select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 2px solid #a0aec0;
+            background-color: #edf2f7;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%234299E1%22%20d%3D%22M287%2C197.3L159.2%2C69.5c-4.7-4.7-12.3-4.7-17%2C0L5.4%2C197.3c-4.7%2C4.7-4.7%2C12.3%2C0%2C17l8.5%2C8.5c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l110.1-110.1c4.7-4.7%2C12.3-4.7%2C17%2C0l110.1%2C110.1c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l8.5-8.5C291.7%2C209.6%2C291.7%2C202%2C287%2C197.3z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 0.8em top 50%;
+            background-size: 0.65em auto;
+        }
+        .dropdown-match-item select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+        .dropdown-match-item select.correct-selection {
+            border-color: #38a169;
+            background-color: #c6f6d5;
+        }
+        .dropdown-match-item select.incorrect-selection {
+            border-color: #e53e3e;
+            background-color: #fed7d7;
+        }
+
+        /* Dropdown for Food Types (for When to Eat) */
+        .food-timing-container {
+            margin-top: 2rem;
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .food-timing-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background-color: #e0f2f7;
+            border: 1px solid #a0daff;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+        }
+        .food-timing-item .timing-label {
+            font-weight: bold;
+            color: #4299e1;
+            font-size: 1.1em;
+            margin-bottom: 0.2rem;
+        }
+        .food-timing-item select {
+            flex-grow: 1;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 2px solid #a0aec0;
+            background-color: #edf2f7;
+            font-size: 1rem;
+            color: #333;
+            cursor: pointer;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%2222.4%22%3E%3Cpath%20fill%3D%22%234299E1%22%20d%3D%22M287%2C197.3L159.2%2C69.5c-4.7-4.7-12.3-4.7-17%2C0L5.4%2C197.3c-4.7%2C4.7-4.7%2C12.3%2C0%2C17l8.5%2C8.5c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l110.1-110.1c4.7-4.7%2C12.3-4.7%2C17%2C0l110.1%2C110.1c4.7%2C4.7%2C12.3%2C4.7%2C17%2C0l8.5-8.5C291.7%2C209.6%2C291.7%2C202%2C287%2C197.3z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 0.8em top 50%;
+            background-size: 0.65em auto;
+        }
+        .food-timing-item select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+        .food-timing-item select.correct-selection {
+            border-color: #38a169;
+            background-color: #c6f6d5;
+        }
+        .food-timing-item select.incorrect-selection {
+            border-color: #e53e3e;
+            background-color: #fed7d7;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .slide-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .slide {
+                padding: 1rem;
+                padding-bottom: 7rem;
+            }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.8rem; }
+            h3 { font-size: 1.5rem; }
+            p, ul li, .quiz-question, .dropdown-match-item, .food-timing-item, .description {
+                font-size: 0.95rem;
+            }
+            ul li::before {
+                font-size: 0.95rem;
+                top: 5px;
+            }
+            .slide-footer {
+                padding: 1rem;
+                flex-direction: row;
+                gap: 0.5rem;
+            }
+            .button-nav {
+                width: auto;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .quiz-buttons {
+                flex-direction: column;
+                gap: 0.8rem;
+                width: 100%;
+            }
+            .quiz-options select {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+            .continue-button {
+                 width: 100%;
+            }
+            .dropdown-match-item select,
+            .food-timing-item select {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: Daily Essentials - Dropdown Matching -->
+        <div id="slide1" class="slide active">
+            <h2 class="text-blue-700">Daily Essentials: Your Power Pack!</h2>
+            <p>To perform your best, your body needs a steady supply of key nutrients every single day. Think of these as your building blocks, energy, protection, and vital fluid.</p>
+            <p>Here’s why each is important and how much you need:</p>
+            <ul>
+                <li><strong>Protein: The Muscle Builder!</strong> Protein is essential for repairing and building muscle tissue, which is crucial after intense training and matches. For active athletes like you, aim for around <strong>1.4-1.8 grams of protein per kilogram of your body weight daily.</strong></li>
+                <li><strong>Carbohydrates: Your Energy Source!</strong> Carbs are your body's preferred fuel. They provide the energy needed for high-intensity movements on the court and for maintaining focus. On training days, <strong>over 50% of your total food intake should come from carbohydrate-rich foods.</strong></li>
+                <li><strong>Fats: Essential for Health and Sustained Energy!</strong> Healthy fats are vital for hormone production, absorbing fat-soluble vitamins (A, D, E, K), and providing a concentrated source of energy for longer, less intense activities.</li>
+                <li><strong>Fruits & Vegetables: The Protectors!</strong> These are packed with vitamins, minerals, and antioxidants that keep your immune system strong, fight off illness, and help your body recover faster. Aim for a wide variety of colors!</li>
+                <li><strong>Hydration: The Performance Enhancer!</strong> Water is fundamental for every bodily function. It helps transport nutrients, regulate body temperature, lubricate joints, and maintain optimal performance.</li>
+            </ul>
+
+            <h3 class="mt-6">Macronutrient Breakdown: Your Daily Plate</h3>
+            <p>For badminton players, a general guideline for daily food intake is:</p>
+            <ul>
+                <li><strong>Carbohydrates: ~60%</strong> of total calories</li>
+                <li><strong>Protein: ~20%</strong> of total calories</li>
+                <li><strong>Fats: ~20%</strong> of total calories</li>
+            </ul>
+
+            <h3 class="mt-6">Match the Nutrient to its Role!</h3>
+            <p>Select the correct nutrient from the dropdown for each role. These essential nutrients help your body **build**, **energize**, **protect**, and **perform** at its best!</p>
+
+            <div class="dropdown-match-container" id="dropdownMatch1">
+                <div class="dropdown-match-item">
+                    <span class="label-description">Muscle Builder:</span>
+                    <span class="description">Crucial for repairing and building your muscles after intense training. Helps recovery and strengthens your body.</span>
+                    <select data-correct="protein">
+                        <option value="">Select a Nutrient</option>
+                        <option value="protein">Protein</option>
+                        <option value="carbohydrates">Carbohydrates</option>
+                        <option value="fruits_vegetables">Fruits & Vegetables</option>
+                        <option value="hydration_essential">Hydration</option>
+                    </select>
+                </div>
+                <div class="dropdown-match-item">
+                    <span class="label-description">Energy Source:</span>
+                    <span class="description">The primary fuel for your body and brain, providing energy for running, jumping, smashing, and clear thinking.</span>
+                    <select data-correct="carbohydrates">
+                        <option value="">Select a Nutrient</option>
+                        <option value="protein">Protein</option>
+                        <option value="carbohydrates">Carbohydrates</option>
+                        <option value="fruits_vegetables">Fruits & Vegetables</option>
+                        <option value="hydration_essential">Hydration</option>
+                    </select>
+                </div>
+                <div class="dropdown-match-item">
+                    <span class="label-description">Protectors:</span>
+                    <span class="description">Packed with vitamins, minerals, and antioxidants to keep you healthy, boost your immune system, and protect your body.</span>
+                    <select data-correct="fruits_vegetables">
+                        <option value="">Select a Nutrient</option>
+                        <option value="protein">Protein</option>
+                        <option value="carbohydrates">Carbohydrates</option>
+                        <option value="fruits_vegetables">Fruits & Vegetables</option>
+                        <option value="hydration_essential">Hydration</option>
+                    </select>
+                </div>
+                <div class="dropdown-match-item">
+                    <span class="label-description">Performance Enhancer:</span>
+                    <span class="description">Vital for nutrient transport, regulating body temperature, and smooth joint movement. Prevents dehydration and maintains focus.</span>
+                    <select data-correct="hydration_essential">
+                        <option value="">Select a Nutrient</option>
+                        <option value="protein">Protein</option>
+                        <option value="carbohydrates">Carbohydrates</option>
+                        <option value="fruits_vegetables">Fruits & Vegetables</option>
+                        <option value="hydration_essential">Hydration</option>
+                    </select>
+                </div>
+                <div class="feedback" id="feedbackMatch1"></div>
+                <button id="checkMatchBtn1" class="continue-button mt-4 w-full">Check My Matches</button>
+            </div>
+        </div>
+
+        <!-- Slide 2: Hydration -->
+        <div id="slide2" class="slide">
+            <h2 class="text-blue-700">Hydration: Your Secret Weapon!💧</h2>
+            <p>Staying properly hydrated is one of the simplest yet most effective ways to boost your performance and prevent injuries. Water is your body's fuel delivery system and temperature regulator!</p>
+            <ul>
+                <li><strong>How Much Water?</strong> Aim for <strong>2-3 liters of water per day</strong> even on rest days. On training or match days, you need even more! Add <strong>500ml for every hour of exercise</strong> you complete. For example, if you train for 2 hours, that's an extra 1 liter!</li>
+                <li><strong>What Happens If You Don't Drink Enough?</strong> Dehydration can severely impact your game. Your body relies on water to transport nutrients to your muscles and remove waste products. When you're dehydrated:
+                    <ul>
+                        <li>You'll feel <strong>fatigued</strong> sooner.</li>
+                        <li>Muscles can <strong>cramp</strong>, making movement painful and difficult.</li>
+                        <li>Your <strong>concentration and decision-making</strong> will suffer. Even <strong>1 litre less can lead to a 12-18% reduction in reaction times</strong> and significant physical performance decline.</li>
+                        <li>Your body temperature regulation becomes less efficient, increasing the risk of <strong>heat exhaustion</strong>.</li>
+                    </ul>
+                </li>
+            </ul>
+            <div class="quiz-question" id="quizHydration">
+                <p><strong>Quick Check:</strong> What affects would drinking 1 litre less of water have on an athlete?</p>
+                <div class="quiz-options">
+                    <select data-correct="concentration_drop">
+                        <option value="">Select an Impact</option>
+                        <option value="muscle_gain">No effect as my body has adapted</option>
+                        <option value="concentration_drop">12-18% drop in reaction times</option>
+                        <option value="faster_recovery">Faster recovery</option>
+                        <option value="no_effect">No significant effect</option>
+                    </select>
+                </div>
+                <div class="feedback" id="feedbackHydration"></div>
+                <button id="checkHydrationBtn" class="continue-button mt-4 w-full">Check Answer</button>
+            </div>
+        </div>
+
+        <!-- Slide 3: When to Eat (Timing) - Food Type Selection -->
+        <div id="slide3" class="slide">
+            <h2 class="text-blue-700">Timing Is Everything: Fueling for Performance!</h2>
+            <p>Knowing <strong>when</strong> to eat is as crucial as <strong>what</strong> you eat. Proper timing ensures you have energy when you need it most and recover effectively.</p>
+            <ul>
+                <li><strong>Morning Fuel: Kickstart Your Day!</strong> Eating a balanced breakfast with complex carbs and protein helps wake up your metabolism, replenishes overnight energy stores, and provides sustained energy for your first activities.</li>
+                <li><strong>2-4 Hours Before Activity: The Main Energy Load!</strong> This is your primary pre-game or pre-intense training meal. It should be rich in carbohydrates to top off glycogen stores, moderate in protein, and low in fat and fiber to prevent digestive issues. This window allows for proper digestion and absorption.</li>
+                <li><strong>60 Mins Before Activity: Quick Boost!</strong> If you need a small top-up closer to your session, choose easily digestible, high-carb snacks. This isn't a meal, but a quick energy boost.</li>
+                <li><strong>Immediately After (within 60 mins): The Recovery Window!</strong> This is the most critical time for recovery. Your body is primed to absorb nutrients, making it efficient at refilling energy stores (carbs) and starting muscle repair (protein). Don't delay!</li>
+            </ul>
+
+            <h3 class="mt-6">Choose Food Types for Each Timing!</h3>
+            <p>Select the best food type strategy for each timing period.</p>
+            <div class="food-timing-container" id="foodTimingQuiz">
+                <div class="food-timing-item">
+                    <span class="timing-label">Morning Fuel:</span>
+                    <select data-timing-correct="complex_carbs_protein">
+                        <option value="">Select Food Type</option>
+                        <option value="complex_carbs_protein">Complex Carbs & Protein (e.g., Oatmeal with fruit and yogurt)</option>
+                        <option value="quick_sugars">Quick Sugars & Electrolytes (e.g., Sports Drink)</option>
+                        <option value="heavy_fats">Heavy Fats & Protein (e.g., Fried Bacon & Eggs)</option>
+                        <option value="lean_protein_only">Lean Protein Only (e.g., Chicken Breast)</option>
+                    </select>
+                </div>
+                <div class="food-timing-item">
+                    <span class="timing-label">2-4 Hours Before Activity:</span>
+                    <select data-timing-correct="high_carb_moderate_protein">
+                        <option value="">Select Food Type</option>
+                        <option value="complex_carbs_protein">Complex Carbs & Protein (e.g., Oatmeal with fruit and yogurt)</option>
+                        <option value="high_carb_moderate_protein">High Carb, Moderate Protein, Low Fat/Fiber (e.g., Pasta with lean sauce)</option>
+                        <option value="quick_sugars">Quick Sugars & Electrolytes (e.g., Sports Drink)</option>
+                        <option value="heavy_fats">Heavy Fats & Protein (e.g., Fried Bacon & Eggs)</option>
+                    </select>
+                </div>
+                <div class="food-timing-item">
+                    <span class="timing-label">60 Mins Before Activity:</span>
+                    <select data-timing-correct="quick_sugars">
+                        <option value="">Select Food Type</option>
+                        <option value="complex_carbs_protein">Complex Carbs & Protein (e.g., Oatmeal with fruit and yogurt)</option>
+                        <option value="high_carb_moderate_protein">High Carb, Moderate Protein, Low Fat/Fiber (e.g., Pasta with lean sauce)</option>
+                        <option value="quick_sugars">Quick Sugars & Electrolytes (e.g., Fruit, small sports drink)</option>
+                        <option value="heavy_fats">Heavy Fats & Protein (e.g., Fried Bacon & Eggs)</option>
+                    </select>
+                </div>
+                <div class="food-timing-item">
+                    <span class="timing-label">Immediately After (within 60 mins):</span>
+                    <select data-timing-correct="protein_carbs_recovery">
+                        <option value="">Select Food Type</option>
+                        <option value="complex_carbs_protein">Complex Carbs & Protein (e.g., Oatmeal with fruit and yogurt)</option>
+                        <option value="quick_sugars">Quick Sugars & Electrolytes (e.g., Sports Drink)</option>
+                        <option value="protein_carbs_recovery">Protein & Carbs for Muscle Repair & Energy Refill (e.g., Smoothie with yogurt & fruit)</option>
+                        <option value="heavy_fats">Heavy Fats & Protein (e.g., Fried Bacon & Eggs)</option>
+                    </select>
+                </div>
+                <div class="feedback" id="feedbackFoodTiming"></div>
+                <button id="checkFoodTimingBtn" class="continue-button mt-4 w-full">Check My Choices</button>
+            </div>
+        </div>
+
+        <!-- Slide 4: What to Eat During Matches/Training -->
+        <div id="slide4" class="slide">
+            <h2 class="text-blue-700">Fueling During the Fight: Carbs on Court!</h2>
+            <p>For longer training sessions or tournaments (especially those over 60 minutes), your body needs continuous fuel to prevent energy crashes. Quick-release carbohydrates are your best friends here!</p>
+            <ul>
+                <li><strong>General Rule:</strong> A good guideline is to consume <strong>1 gram of Carbohydrate for every minute of intense sport</strong> after the first 60 minutes of activity. This helps maintain high energy levels and prevent hitting "the wall."</li>
+                <li><strong>Why Carbs During Play?</strong> Your body uses stored carbs (glycogen) rapidly during high-intensity exercise. Replenishing these stores during play helps maintain blood sugar levels, delay fatigue, and keep your focus sharp.</li>
+                <li><strong>Smart Snack Choices:</strong>
+                    <ul>
+                        <li><strong>Homemade Sports Drinks:</strong> A simple mix of water, a little sugar (2 tbsp per 500ml), and a pinch of salt can be very effective. It provides quick energy and replaces lost electrolytes.</li>
+                        <li><strong>Fruits:</strong> Bananas (approx. 25g carbs), Dates (approx. 5-7g carbs each), or dried cranberries (approx. 70% carbs). These offer natural sugars and some electrolytes.</li>
+                        <li><strong>Carb Gels/Chews:</strong> Designed for quick absorption, often used by endurance athletes.</li>
+                    </ul>
+                </li>
+                <li><strong>Carbs vs. Fullness:</strong> Some carbohydrate sources provide a lot of energy without making you feel overly full or heavy, which is ideal during active play. For example, a sports drink or a few dates will give you quick energy without making your stomach feel uncomfortable compared to a heavy meal.</li>
+            </ul>
+
+            <h3 class="mt-6">Choose Your In-Game Snack Wisely!</h3>
+            <p>You need a quick energy boost during a long match. Which of these snacks would be the most efficient for immediate energy with minimal fullness?</p>
+            <div class="quiz-question" id="quizDuringPlay">
+                <div class="quiz-options">
+                    <select data-correct="sports_drink">
+                        <option value="">Select a Snack</option>
+                        <option value="banana">Banana (25g carbs, some fiber)</option>
+                        <option value="sports_drink">Homemade Sports Drink (30g carbs per 500ml)</option>
+                        <option value="oat_bar">Oat Bar (30g+ carbs, high fiber)</option>
+                        <option value="sandwich">Small Sandwich (mixed carbs, protein, fat)</option>
+                    </select>
+                </div>
+                <div class="feedback" id="feedbackDuringPlay"></div>
+                <button id="checkDuringPlayBtn" class="continue-button mt-4 w-full">Check Answer</button>
+            </div>
+        </div>
+
+        <!-- Slide 5: Post-Match Recovery -->
+        <div id="slide5" class="slide">
+            <h2 class="text-blue-700">Post-Match Recovery: Protein Power & Re-energize! </h2>
+            <p>Congratulations, you crushed it on the court! Now, it's time for the crucial recovery phase. This is where your body repairs and rebuilds itself to get stronger for the next challenge.</p>
+            <ul>
+                <li><strong>The "Recovery Window": Don't Miss It!</strong>
+                    <p>The <strong>first 30-60 minutes after exercise</strong> is known as the "recovery window." During this time, your muscles are like sponges, highly receptive to absorbing nutrients. Delaying your post-exercise nutrition can slow down your recovery significantly.</p>
+                </li>
+                <li><strong>Why Protein is King (but not alone!):</strong>
+                    <p>After an intense match or training, your muscles experience microscopic damage. <strong>Protein</strong> is the fundamental building block that helps <strong>repair these muscles</strong> and facilitates their growth, making them stronger and more resilient for future demands. Without sufficient protein, your muscles won't recover as effectively, which can lead to prolonged soreness, plateaus in your progress, and an increased risk of injury.</p>
+                </li>
+                <li><strong>Carbs are Co-Stars: Replenish Energy!</strong>
+                    <p>While protein is focused on muscle repair, <strong>carbohydrates</strong> are equally vital for recovery. They are needed to <strong>refill your depleted energy stores (glycogen)</strong> in your muscles and liver. A combination of protein and carbs helps to speed up this replenishment process, making you feel revitalized and ready for your next session much quicker.</p>
+                </li>
+                <li><strong>Smart Recovery Meals/Snacks:</strong> Think about options that combine both protein and carbohydrates, like a recovery smoothie (Greek yogurt + fruit), lean chicken and rice, or a protein shake with a banana.</li>
+            </ul>
+            <div class="quiz-question" id="quizRecovery">
+                <p><strong>Final Question:</strong> Why is it important to eat protein and carbohydrates very soon after a badminton match?</p>
+                <div class="quiz-options">
+                    <select data-correct="muscle_repair_energy">
+                        <option value="">Select a Reason</option>
+                        <option value="taste">It tastes better when you're tired</option>
+                        <option value="hydration">Mainly for hydration</option>
+                        <option value="muscle_repair_energy">To repair muscles AND replenish energy stores</option>
+                        <option value="fat_storage">To store more fat for later energy</option>
+                    </select>
+                </div>
+                <div class="feedback" id="feedbackRecovery"></div>
+                <button id="checkRecoveryBtn" class="continue-button mt-4 w-full">Check Answer</button>
+            </div>
+        </div>
+
+        <!-- Slide 6: Conclusion -->
+        <div id="slide6" class="slide">
+            <h2 class="text-blue-700">You're Ready to Fuel Your Future!</h2>
+            <p>Here are the key takeaways to remember for fueling your badminton success:</p>
+            <ul>
+                <li>Eat a <strong>balanced diet daily</strong> (~<strong>60% Carbs</strong>, <strong>~20% Protein</strong>, ~<strong>20% Fats</strong>).</li>
+                <li>Stay <strong>super hydrated</strong>; aim for <strong>2-3 liters daily, plus 500ml for every hour of exercise</strong>.</li>
+                <li><strong>Time your meals strategically</strong> to maximize energy for training and matches.</li>
+                <li>Replenish <strong>carbs during long sessions</strong>; aim for <strong>1 gram per minute of intense sport</strong>.</li>
+                <li>Prioritize <strong>protein immediately after training</strong>, aiming for <strong>1.4-1.8 grams per kilogram of body weight</strong> for optimal muscle repair.</li>
+            </ul>
+            <p>Fuel your body right, and you'll smash your goals on and off the court! Good luck at camp!</p>
+        </div>
+
+        <!-- Slide Footer for Navigation -->
+        <div class="slide-footer">
+            <button id="prevBtn" class="button-nav" disabled>Previous</button>
+            <div class="quiz-buttons" id="quizNavButtons">
+                <!-- Quiz specific continue button will appear here -->
+            </div>
+            <button id="nextBtn" class="button-nav" disabled>Next</button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const quizNavButtonsContainer = document.getElementById('quizNavButtons');
+        const slideFooter = document.querySelector('.slide-footer');
+        let currentSlide = 0; // Starts at 0, as the first welcome slide was removed
+
+        // Correct answers for the single dropdown quizzes (Hydration, During Play, Recovery)
+        const quizDropdownAnswers = {
+            quizHydration: 'concentration_drop',
+            quizDuringPlay: 'sports_drink',
+            quizRecovery: 'muscle_repair_energy'
+        };
+
+        // Correct choices for the Food Timing dropdowns (Slide 3)
+        const correctFoodTimingChoices = {
+            'food-timing-0': 'complex_carbs_protein', // Index 0: Morning Fuel
+            'food-timing-1': 'high_carb_moderate_protein', // Index 1: 2-4 Hours Before
+            'food-timing-2': 'quick_sugars', // Index 2: 60 Mins Before
+            'food-timing-3': 'protein_carbs_recovery' // Index 3: Immediately After
+        };
+
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'prev');
+                if (i === index) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0; // Reset scroll to top when changing slides
+                } else if (i < index) {
+                    slide.classList.add('prev');
+                }
+            });
+            updateNavButtons();
+            resetInteractiveElements(slides[currentSlide]); // Reset quizzes when slide changes
+        }
+
+        function updateNavButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = true; // Always start assuming global next is disabled for quiz slides
+
+            const currentSlideElement = slides[currentSlide];
+            const hasActiveQuiz = currentSlideElement.querySelector('.quiz-question') ||
+                                 currentSlideElement.querySelector('.dropdown-match-container') ||
+                                 currentSlideElement.querySelector('.food-timing-container');
+
+            if (hasActiveQuiz) {
+                quizNavButtonsContainer.innerHTML = ''; // Clear previous quiz buttons
+                slideFooter.classList.remove('hidden'); // Ensure footer is visible
+
+                // Specific logic for each quiz slide to manage its continue button
+                if (currentSlide === 0) { // Daily Essentials (Dropdown Match)
+                    const checkBtn = document.getElementById('checkMatchBtn1');
+                    if (checkBtn) checkBtn.disabled = false;
+                    addQuizSpecificContinueButton(document.getElementById('dropdownMatch1'));
+                } else if (currentSlide === 1) { // Hydration (Single Dropdown Quiz)
+                    addQuizSpecificContinueButton(document.getElementById('quizHydration'));
+                } else if (currentSlide === 2) { // Timing (Food Type Selection)
+                    const checkBtn = document.getElementById('checkFoodTimingBtn');
+                    if (checkBtn) checkBtn.disabled = false;
+                    addQuizSpecificContinueButton(document.getElementById('foodTimingQuiz'));
+                } else if (currentSlide === 3) { // During Play (Single Dropdown Quiz)
+                    addQuizSpecificContinueButton(document.getElementById('quizDuringPlay'));
+                } else if (currentSlide === 4) { // Recovery (Single Dropdown Quiz)
+                    addQuizSpecificContinueButton(document.getElementById('quizRecovery'));
+                }
+
+            } else {
+                // For non-quiz slides (like the conclusion)
+                quizNavButtonsContainer.innerHTML = ''; // Clear any quiz-specific continue button
+                nextBtn.disabled = (currentSlide === slides.length - 1); // Only disable if it's the very last slide
+            }
+        }
+
+        // Function to create and manage the quiz-specific continue button
+        function addQuizSpecificContinueButton(quizContainerElement) {
+            let continueButton = quizNavButtonsContainer.querySelector('.continue-button.quiz-specific');
+            if (!continueButton) {
+                continueButton = document.createElement('button');
+                continueButton.textContent = "Continue to Next Page";
+                continueButton.classList.add('continue-button', 'quiz-specific');
+                continueButton.style.width = 'fit-content';
+                continueButton.style.marginLeft = 'auto';
+                continueButton.style.marginRight = 'auto';
+                quizNavButtonsContainer.appendChild(continueButton);
+            }
+
+            let isCorrect = false;
+            if (quizContainerElement.id === 'dropdownMatch1') {
+                isCorrect = checkDropdownMatchCorrectness();
+            } else if (quizContainerElement.id === 'foodTimingQuiz') {
+                isCorrect = checkFoodTimingCorrectness();
+            } else { // For single dropdown quizzes (Hydration, During Play, Recovery)
+                isCorrect = checkSingleDropdownCorrectness(quizContainerElement.id);
+            }
+
+            if (isCorrect) {
+                continueButton.disabled = false;
+                continueButton.onclick = nextSlide;
+            } else {
+                continueButton.disabled = true;
+                continueButton.onclick = null;
+            }
+        }
+
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        prevBtn.addEventListener('click', prevSlide);
+
+        // --- Utility to reset interactive elements ---
+        function resetInteractiveElements(slideElement) {
+            // Reset single dropdown quizzes (Hydration, During Play, Recovery)
+            slideElement.querySelectorAll('.quiz-question').forEach(quiz => {
+                const selectElement = quiz.querySelector('select');
+                const feedbackDiv = quiz.querySelector('.feedback');
+                const checkBtn = quiz.querySelector('button.continue-button'); // Get the specific check button for the quiz
+
+                if (selectElement) {
+                    selectElement.value = ""; // Reset to default option
+                    selectElement.classList.remove('correct-selection', 'incorrect-selection');
+                    selectElement.disabled = false;
+                }
+                if (feedbackDiv) {
+                    feedbackDiv.textContent = '';
+                    feedbackDiv.classList.remove('correct', 'incorrect');
+                }
+                if (checkBtn) checkBtn.disabled = false; // Ensure check button is enabled
+            });
+
+            // Reset dropdown matching (slide 1)
+            const dropdownMatchContainer = slideElement.querySelector('#dropdownMatch1');
+            const checkMatchBtn1 = slideElement.querySelector('#checkMatchBtn1');
+            const feedbackMatch1 = slideElement.querySelector('#feedbackMatch1');
+
+            if (dropdownMatchContainer) {
+                dropdownMatchContainer.querySelectorAll('select').forEach(select => {
+                    select.value = ""; // Reset to "Select a Nutrient"
+                    select.classList.remove('correct-selection', 'incorrect-selection');
+                    select.disabled = false;
+                });
+                if (checkMatchBtn1) checkMatchBtn1.disabled = false;
+                if (feedbackMatch1) {
+                    feedbackMatch1.textContent = '';
+                    feedbackMatch1.classList.remove('correct', 'incorrect');
+                }
+            }
+
+            // Reset food timing selection (slide 3)
+            const foodTimingQuizContainer = slideElement.querySelector('#foodTimingQuiz');
+            const checkFoodTimingBtn = slideElement.querySelector('#checkFoodTimingBtn');
+            const feedbackFoodTiming = slideElement.querySelector('#feedbackFoodTiming');
+
+            if (foodTimingQuizContainer) {
+                foodTimingQuizContainer.querySelectorAll('select').forEach(select => {
+                    select.value = ""; // Reset to "Select Food Type"
+                    select.classList.remove('correct-selection', 'incorrect-selection');
+                    select.disabled = false;
+                });
+                if (checkFoodTimingBtn) checkFoodTimingBtn.disabled = false;
+                if (feedbackFoodTiming) {
+                    feedbackFoodTiming.textContent = '';
+                    feedbackFoodTiming.classList.remove('correct', 'incorrect');
+                }
+            }
+            // Remove any quiz-specific continue button from footer that might be lingering
+            const quizSpecificBtn = quizNavButtonsContainer.querySelector('.continue-button.quiz-specific');
+            if (quizSpecificBtn) {
+                quizSpecificBtn.remove();
+            }
+        }
+
+        // --- Single Dropdown Quiz Logic (Hydration - Slide 2, During Play - Slide 4, Recovery - Slide 5) ---
+        function setupSingleDropdownQuiz(quizId) {
+            const quizElement = document.getElementById(quizId);
+            if (!quizElement) return;
+
+            const selectElement = quizElement.querySelector('select');
+            const feedbackDiv = quizElement.querySelector('.feedback');
+            const checkBtn = quizElement.querySelector('button.continue-button');
+
+            if (checkBtn && selectElement) {
+                checkBtn.onclick = () => {
+                    const userAnswer = selectElement.value;
+                    const correctAnswer = selectElement.dataset.correct;
+
+                    selectElement.classList.remove('correct-selection', 'incorrect-selection');
+                    if (userAnswer === correctAnswer) {
+                        selectElement.classList.add('correct-selection');
+                        feedbackDiv.textContent = "Correct! Great job!";
+                        feedbackDiv.classList.add('correct');
+                        feedbackDiv.classList.remove('incorrect');
+                        selectElement.disabled = true;
+                        checkBtn.disabled = true;
+                    } else {
+                        selectElement.classList.add('incorrect-selection');
+                        feedbackDiv.textContent = "Not quite. Please review and try again.";
+                        feedbackDiv.classList.add('incorrect');
+                        feedbackDiv.classList.remove('correct');
+                        selectElement.disabled = false;
+                        checkBtn.disabled = false;
+                    }
+                    addQuizSpecificContinueButton(quizElement);
+                };
+            }
+        }
+
+        function checkSingleDropdownCorrectness(quizId) {
+            const quizElement = document.getElementById(quizId);
+            if (!quizElement) return false;
+            const selectElement = quizElement.querySelector('select');
+            return selectElement.value === selectElement.dataset.correct;
+        }
+
+        // --- Dropdown Matching Logic (Slide 1) ---
+        const checkMatchBtn1 = document.getElementById('checkMatchBtn1');
+        const feedbackMatch1 = document.getElementById('feedbackMatch1');
+        const dropdownMatchContainer = document.getElementById('dropdownMatch1');
+
+        function checkDropdownMatchCorrectness() {
+            let allCorrect = true;
+            if (!dropdownMatchContainer) return false;
+
+            dropdownMatchContainer.querySelectorAll('select').forEach(select => {
+                const correctAnswer = select.dataset.correct;
+                const userAnswer = select.value;
+
+                select.classList.remove('correct-selection', 'incorrect-selection');
+                if (userAnswer === correctAnswer && userAnswer !== "") { // Ensure not just default empty option
+                    select.classList.add('correct-selection');
+                } else {
+                    select.classList.add('incorrect-selection');
+                    allCorrect = false;
+                }
+            });
+
+            const selectedValues = Array.from(dropdownMatchContainer.querySelectorAll('select')).map(s => s.value);
+            const uniqueSelections = new Set(selectedValues);
+            // Check for duplicates and if any are still unselected
+            if (uniqueSelections.size !== selectedValues.length || selectedValues.includes("")) {
+                allCorrect = false;
+            }
+
+            return allCorrect;
+        }
+
+        if (checkMatchBtn1) {
+            checkMatchBtn1.addEventListener('click', () => {
+                const isCorrect = checkDropdownMatchCorrectness();
+
+                if (isCorrect) {
+                    feedbackMatch1.textContent = "All correct! Fantastic job!";
+                    feedbackMatch1.classList.add('correct');
+                    feedbackMatch1.classList.remove('incorrect');
+                    checkMatchBtn1.disabled = true;
+                    dropdownMatchContainer.querySelectorAll('select').forEach(select => select.disabled = true);
+                } else {
+                    feedbackMatch1.textContent = "Keep trying! Some selections are incorrect. Ensure each is unique and selected.";
+                    feedbackMatch1.classList.add('incorrect');
+                    feedbackMatch1.classList.remove('correct');
+                    dropdownMatchContainer.querySelectorAll('select').forEach(select => select.disabled = false); // Re-enable for retry
+                }
+                addQuizSpecificContinueButton(dropdownMatchContainer);
+            });
+        }
+
+
+        // --- Food Timing Selection Logic (Slide 3) ---
+        const checkFoodTimingBtn = document.getElementById('checkFoodTimingBtn');
+        const feedbackFoodTiming = document.getElementById('feedbackFoodTiming');
+        const foodTimingQuizContainer = document.getElementById('foodTimingQuiz');
+
+        function checkFoodTimingCorrectness() {
+            let allCorrect = true;
+            if (!foodTimingQuizContainer) return false;
+
+            const selects = foodTimingQuizContainer.querySelectorAll('select');
+            const selectedValues = [];
+
+            selects.forEach((select, index) => {
+                // Map the index to the correct key in correctFoodTimingChoices
+                const correctKey = Object.keys(correctFoodTimingChoices)[index];
+                const correctAnswer = correctFoodTimingChoices[correctKey];
+                const userAnswer = select.value;
+
+                select.classList.remove('correct-selection', 'incorrect-selection');
+
+                if (userAnswer === correctAnswer && userAnswer !== "") {
+                    select.classList.add('correct-selection');
+                    selectedValues.push(userAnswer);
+                } else {
+                    select.classList.add('incorrect-selection');
+                    allCorrect = false;
+                }
+            });
+
+            // Additional check for duplicates and unselected options across all selects
+            const uniqueSelections = new Set(selectedValues);
+            if (uniqueSelections.size !== selectedValues.length || selectedValues.length !== selects.length) {
+                allCorrect = false;
+            }
+
+            return allCorrect;
+        }
+
+
+        if (checkFoodTimingBtn) {
+            checkFoodTimingBtn.addEventListener('click', () => {
+                const isCorrect = checkFoodTimingCorrectness();
+
+                if (isCorrect) {
+                    feedbackFoodTiming.textContent = "All correct! You've mastered meal timing!";
+                    feedbackFoodTiming.classList.add('correct');
+                    feedbackFoodTiming.classList.remove('incorrect');
+                    checkFoodTimingBtn.disabled = true;
+                    foodTimingQuizContainer.querySelectorAll('select').forEach(select => select.disabled = true);
+                } else {
+                    feedbackFoodTiming.textContent = "Not quite. Review the timing descriptions and try again! Ensure each option is selected only once.";
+                    feedbackFoodTiming.classList.add('incorrect');
+                    feedbackFoodTiming.classList.remove('correct');
+                    foodTimingQuizContainer.querySelectorAll('select').forEach(select => select.disabled = false); // Re-enable for retry
+                }
+                addQuizSpecificContinueButton(foodTimingQuizContainer);
+            });
+        }
+
+
+        // --- Initial setup calls ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSingleDropdownQuiz('quizHydration');
+            setupSingleDropdownQuiz('quizDuringPlay');
+            setupSingleDropdownQuiz('quizRecovery');
+            // No specific setup function needed for dropdownMatch1 or foodTimingQuiz as their check buttons handle state
+            showSlide(currentSlide);
+        });
+    </script>
+</body>
+</html>
